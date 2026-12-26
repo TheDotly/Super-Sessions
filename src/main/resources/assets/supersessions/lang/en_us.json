@@ -1,0 +1,8 @@
+{
+  "supersessions.configuration.title": "Super Sessions Configs",
+  "supersessions.configuration.section.supersessions.common.toml": "Super Sessions Configs",
+  "supersessions.configuration.section.supersessions.common.toml.title": "Super Sessions Configs",
+  "supersessions.configuration.sessions": "Sessions UI",
+  "supersessions.configuration.showTimer": "Show Timer UI",
+  "supersessions.configuration.timerPos": "Timer UI Position"
+}
