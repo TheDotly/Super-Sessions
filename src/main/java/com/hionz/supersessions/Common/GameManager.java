@@ -2,12 +2,14 @@ package com.hionz.supersessions.Common;
 
 import com.hionz.supersessions.Network.SessionDataPayload;
 import com.hionz.supersessions.SaveData.WorldConfig;
+import com.hionz.supersessions.Subscribers.ServerEvents;
 import com.hionz.supersessions.Types.Position;
 import com.hionz.supersessions.Types.SessionState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -109,6 +111,8 @@ public class GameManager {
                 p.Save();
             }
             player.setGameMode(GameType.SPECTATOR);
+
+            player.server.getCommands().sendCommands(player);
         }
     }
 

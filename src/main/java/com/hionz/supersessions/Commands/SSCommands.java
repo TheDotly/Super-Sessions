@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -71,7 +72,7 @@ public class SSCommands {
                             message = message.append("Deaths: " + p.getDeaths() + "\n").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
                             message = message.append("OT Deaths: " + p.getOvertimeDeaths() + "\n").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
                             message = message.append("Lives: " + (ConfigMatrix.getMaxLives() -  p.getOvertimeDeaths()) + "\n").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
-                            message = message.append("Last Position: " + p.getPosition().toString() + "\n").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+                            message = message.append("Last Position: " + p.getPosition().ToString() + "\n").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
                             message = message.append("==================================").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 
                             final MutableComponent f = message;
@@ -164,6 +165,23 @@ public class SSCommands {
 
                             return Command.SINGLE_SUCCESS;
                         }))
+                        .then(Commands.literal("smite").requires(source -> source.hasPermission(2)).then(Commands.argument("players", EntityArgument.players()).then(Commands.argument("times", IntegerArgumentType.integer()).executes(c -> {
+                            Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "players");
+                            int times = IntegerArgumentType.getInteger(c, "times");
+
+                            for(ServerPlayer player : players){
+                                for(int i = 0; i < times; i++){
+                                    var bolt = EntityType.LIGHTNING_BOLT.create(player.level());
+
+                                    if(bolt == null) continue;
+
+                                    bolt.moveTo(player.position());
+                                    player.level().addFreshEntity(bolt);
+                                }
+                            }
+
+                            return Command.SINGLE_SUCCESS;
+                        }))))
                         .then(Commands.literal("break").requires(source -> source.hasPermission(0)).executes(context -> {
                             MutableComponent message = Component.empty();
                             if(GameManager.getInstance() == null) {
@@ -195,7 +213,8 @@ public class SSCommands {
                             }
                             return Command.SINGLE_SUCCESS;
                         })))
-                        .then(Commands.literal("tp").requires(source -> source.hasPermission(2) || source.getPlayer() != null && source.getPlayer().isSpectator()).then(Commands.argument("players", EntityArgument.players()).then(Commands.argument("dimension", ResourceLocationArgument.id()).suggests(
+                        .then(Commands.literal("tp").requires(source -> source.hasPermission(2) || source.getEntity() instanceof ServerPlayer player &&
+                                player.isSpectator()).then(Commands.argument("players", EntityArgument.players()).then(Commands.argument("dimension", ResourceLocationArgument.id()).suggests(
                                 ((context, builder) -> {
                                     MinecraftServer server = context.getSource().getServer();
 
@@ -250,8 +269,8 @@ public class SSCommands {
                                             return Command.SINGLE_SUCCESS;
                                         })
                                 ))))))
-                        .then(Commands.literal("config").requires(source -> source.hasPermission(2))
-                                .then(Commands.literal("time")
+                        .then(Commands.literal("config")
+                                .then(Commands.literal("time").requires(source -> source.hasPermission(2))
                                         .then(Commands.literal("remove").then(Commands.argument("utc_24h_time", IntegerArgumentType.integer(0, 2369))
                                                 .then(Commands.argument("day", StringArgumentType.word())
                                                         .suggests((((context, builder) -> {
@@ -293,7 +312,7 @@ public class SSCommands {
                                                         }))
                                                 )
                                         ))
-                                        .then(Commands.literal("add").then(Commands.argument("utc_24h_time", IntegerArgumentType.integer(0, 2369))
+                                        .then(Commands.literal("add").requires(source -> source.hasPermission(2)).then(Commands.argument("utc_24h_time", IntegerArgumentType.integer(0, 2369))
                                                 .then(Commands.argument("day", StringArgumentType.word())
                                                         .suggests((((context, builder) -> {
                                                             for (SessionTimes.DayOfWeek day : SessionTimes.DayOfWeek.values()){
@@ -333,7 +352,7 @@ public class SSCommands {
                                                 )
                                         ))
                                 )
-                                .then(Commands.literal("set").requires(source -> source.hasPermission(2))
+                                .then(Commands.literal("set").requires(source -> source.hasPermission(2)).requires(source -> source.hasPermission(2))
                                         .then(Commands.literal("ALL").then(Commands.argument("serialised", StringArgumentType.string())
                                                 .executes(c->{
                                                     String seralised = StringArgumentType.getString(c,"serialised");
